@@ -4,10 +4,10 @@ Production n8n workflows I built for clients, exported and sanitized so they can
 
 | # | Workflow | What it automates | Stack |
 |---|---|---|---|
-| 1 | [Case pipeline](#1-case-pipeline-trello--google-docs--zoho-invoice) (4 workflows) | A finance and legal services firm: intake form to Trello card, Zoho contact and quote, legal documents from templates, client email, invoice | Tally, Trello, Google Drive and Docs, Gmail, Zoho Invoice |
+| 1 | [Case pipeline](#1-case-pipeline-crm--google-docs--erp-invoicing) (4 workflows) | A finance and legal services firm: intake form to CRM card, ERP contact and quote, legal documents from templates, client email, invoice | Tally, CRM, Google Drive and Docs, Gmail, ERP invoicing |
 | 2 | [LLM contact classifier](#2-llm-contact-classifier-batched) | Classifies a contact database (internal, supplier, client, partner) with local rules first and an LLM in batches of 15 | Google Sheets, OpenAI |
 | 3 | [IoT scale quality control](#3-iot-scale-quality-control-esp32) | An ESP32 scale posts weights; n8n checks tolerance, logs inventory and emails a metrology report | ESP32, webhook, Google Sheets, Gmail |
-| 4 | [Appointment booking to Bitrix24](#4-website-appointment-booking-to-bitrix24) | Website booking form creates the CRM contact and a timeline note | Webhook, Bitrix24 REST |
+| 4 | [Appointment booking to a CRM](#4-website-appointment-booking-to-a-crm) | Website booking form creates the CRM contact and a timeline note | Webhook, CRM REST API |
 
 ## How to import
 
@@ -18,20 +18,20 @@ Production n8n workflows I built for clients, exported and sanitized so they can
 
 ---
 
-## 1. Case pipeline: Trello → Google Docs → Zoho invoice
+## 1. Case pipeline: CRM → Google Docs → ERP invoicing
 
-**The problem.** A firm that handles credit-report disputes for individuals repeats the same steps for every case: register the intake form, find or create the client in Zoho, quote, fill in three legal documents (contract, power of attorney, anti-money-laundering form), email them and invoice.
+**The problem.** A firm that handles credit-report disputes for individuals repeats the same steps for every case: register the intake form, find or create the client in the ERP, quote, fill in three legal documents (contract, power of attorney, anti-money-laundering form), email them and invoice.
 
-**What it does.** Four workflows that follow the case as its Trello card moves between lists:
+**What it does.** Four workflows that follow the case as its CRM card moves between lists:
 
-- **Intake** (`02-intake-...`): a Tally form creates the Trello card, looks the client up in Zoho by email, name and ID number, creates or updates the contact, calculates the fee and creates and activates the Zoho quote. The quote values are written back to the card's custom fields.
-- **Orchestrator** (`01-orchestrator-...`): a Trello webhook watches list changes. It only allows valid moves (*New cases → Generate documents → Approved, send to client*); a wrong move gets an error comment on the card instead of silently running. Valid moves call the sub-workflows; right after the documents are generated, it builds and creates the Zoho invoice from the card.
+- **Intake** (`02-intake-...`): a Tally form creates the CRM card, looks the client up in the ERP by email, name and ID number, creates or updates the contact, calculates the fee and creates and activates the ERP quote. The quote values are written back to the card's custom fields.
+- **Orchestrator** (`01-orchestrator-...`): a CRM webhook watches list changes. It only allows valid moves (*New cases → Generate documents → Approved, send to client*); a wrong move gets an error comment on the card instead of silently running. Valid moves call the sub-workflows; right after the documents are generated, it builds and creates the ERP invoice from the card.
 - **Generate documents** (`03-sub-...`): copies the three Google Docs templates, fills more than 40 placeholders from the card (including one row per creditor), exports each to PDF and attaches it to the card.
-- **Send to client** (`04-sub-...`): collects the PDFs and the Zoho invoice, emails the client, moves the card and leaves a comment with what was sent.
+- **Send to client** (`04-sub-...`): collects the PDFs and the ERP invoice, emails the client, moves the card and leaves a comment with what was sent.
 
 **Engineering details worth a look**
 
-- Contact deduplication in Zoho (email, name and ID number) before creating anything.
+- Contact deduplication in the ERP (email, name and ID number) before creating anything.
 - A number parser that accepts `1500000`, `1,500,000`, `1.500.000` and `1.500.000,75` (Colombian and US formats), and fails loudly when the form has no creditors or an invalid amount.
 - Sub-workflows with a single input (`cardId`), so each piece can be tested and re-run on its own.
 - The fee scale in the calculator uses **illustrative values**; the client's real fee schedule is private.
@@ -292,11 +292,11 @@ flowchart LR
   n5 --> n6
 ```
 
-## 4. Website appointment booking to Bitrix24
+## 4. Website appointment booking to a CRM
 
 **The problem.** An optical store needed the appointment requests from its website to land in its CRM.
 
-**What it does.** The website form posts to a webhook; n8n creates the contact in Bitrix24 with the appointment fields and adds a timeline comment so the team sees the request in the contact's history.
+**What it does.** The website form posts to a webhook; n8n creates the contact in the CRM with the appointment fields and adds a timeline comment so the team sees the request in the contact's history.
 
 ```mermaid
 flowchart LR
