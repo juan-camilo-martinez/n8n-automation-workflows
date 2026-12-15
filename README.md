@@ -269,7 +269,7 @@ flowchart LR
 
 **The problem.** Weighings on a scale left no record and gave no alert when a batch drifted out of tolerance.
 
-**What it does.** A microcontroller connected to the scale (an ESP32 in this build) posts each reading to an n8n webhook, with a code for the button the operator pressed:
+**What it does.** A microcontroller connected to the scale posts each reading to an n8n webhook, with a code for the button the operator pressed:
 
 - **Quality button:** checks the weight against the standard (50 g ± 2 g) and emails an alert when it's out of tolerance.
 - **Inventory button:** appends the reading to Google Sheets.
@@ -277,7 +277,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  n0(["Webhook ESP32"])
+  n0(["Webhook IoT"])
   n1{{"Switch por Botón"}}
   n2{{"Evaluador Tolerancia (±2g)"}}
   n3["Alerta Gmail (Calidad)"]

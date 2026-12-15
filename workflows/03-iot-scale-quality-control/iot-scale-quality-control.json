@@ -1,5 +1,5 @@
 {
-  "name": "IoT scale · Quality control and inventory (ESP32 webhook)",
+  "name": "IoT scale · Quality control and inventory (IoT webhook)",
   "nodes": [
     {
       "parameters": {
@@ -7,7 +7,7 @@
         "path": "Metrology Co-webhook",
         "options": {}
       },
-      "name": "Webhook ESP32",
+      "name": "Webhook IoT",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 1,
       "position": [
@@ -204,7 +204,7 @@
     }
   ],
   "connections": {
-    "Webhook ESP32": {
+    "Webhook IoT": {
       "main": [
         [
           {
