@@ -6,7 +6,7 @@ Production n8n workflows I built for clients, exported and sanitized so they can
 |---|---|---|---|
 | 1 | [Case pipeline](#1-case-pipeline-crm--google-docs--erp-invoicing) (4 workflows) | A finance and legal services firm: intake form to CRM card, ERP contact and quote, legal documents from templates, client email, invoice | Tally, CRM, Google Drive and Docs, Gmail, ERP invoicing |
 | 2 | [LLM contact classifier](#2-llm-contact-classifier-batched) | Classifies a contact database (internal, supplier, client, partner) with local rules first and an LLM in batches of 15 | Google Sheets, OpenAI |
-| 3 | [IoT scale quality control](#3-iot-scale-quality-control-esp32) | An ESP32 scale posts weights; n8n checks tolerance, logs inventory and emails a metrology report | ESP32, webhook, Google Sheets, Gmail |
+| 3 | [IoT scale quality control](#3-iot-scale-quality-control) | A connected scale posts weights; n8n checks tolerance, logs inventory and emails a metrology report | IoT device (microcontroller), webhook, Google Sheets, Gmail |
 | 4 | [Appointment booking to a CRM](#4-website-appointment-booking-to-a-crm) | Website booking form creates the CRM contact and a timeline note | Webhook, CRM REST API |
 
 ## How to import
@@ -265,11 +265,11 @@ flowchart LR
   n11 --> n6
 ```
 
-## 3. IoT scale quality control (ESP32)
+## 3. IoT scale quality control
 
 **The problem.** Weighings on a scale left no record and gave no alert when a batch drifted out of tolerance.
 
-**What it does.** An ESP32 connected to the scale posts each reading to an n8n webhook, with a code for the button the operator pressed:
+**What it does.** A microcontroller connected to the scale (an ESP32 in this build) posts each reading to an n8n webhook, with a code for the button the operator pressed:
 
 - **Quality button:** checks the weight against the standard (50 g ± 2 g) and emails an alert when it's out of tolerance.
 - **Inventory button:** appends the reading to Google Sheets.
